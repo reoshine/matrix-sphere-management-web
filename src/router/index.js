@@ -1,0 +1,44 @@
+import Vue from 'vue'
+import Router from 'vue-router'
+
+Vue.use(Router)
+
+const windows_default_suffix = ' | adp-management';
+
+const router = new Router({
+  routes: [
+    {
+      path: '/login',
+      component: () => import('@/views/login/Login.vue'),
+      meta: {
+        title: '登录adp-management后台管理平台'
+      }
+    },
+    {
+      path: '/',
+      component: resolve => require(['@/components/common/Home.vue'], resolve),
+      meta: {
+        title: 'adp-matrix运维部署平台'
+      },
+      children: [
+        {
+          path: '/systemParamManagement',
+          name: 'SystemParamManagement',
+          component: (resolve) => require(['@/views/systemManagement/SystemParamManagement.vue'], resolve),
+          meta: {
+            title: '系统参数管理'
+          },
+        },
+      ]
+    }
+  ],
+  mode: 'history',
+  linkActiveClass: 'active'
+})
+
+router.beforeEach((to, from, next) => {
+  document.title = to.meta.title + windows_default_suffix
+  next()
+})
+
+export default router
