@@ -1,8 +1,8 @@
 @font-face {
-  font-family: "iconfont"; /* Project id 3991153 */
-  src: url('iconfont.woff2?t=1683205900814') format('woff2'),
-       url('iconfont.woff?t=1683205900814') format('woff'),
-       url('iconfont.ttf?t=1683205900814') format('truetype');
+  font-family: "iconfont"; /* Project id 3991176 */
+  src: url('iconfont.woff2?t=1693751298269') format('woff2'),
+       url('iconfont.woff?t=1693751298269') format('woff'),
+       url('iconfont.ttf?t=1693751298269') format('truetype');
 }
 
 .iconfont {
@@ -13,43 +13,47 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-fuwuqiguanli:before {
+.icon-zcpt-weixincaidanguanli:before {
+  content: "\e6b5";
+}
+
+.icon-caidanguanli:before {
+  content: "\e686";
+}
+
+.icon-yingyongliebiao:before {
+  content: "\e615";
+}
+
+.icon-applications:before {
+  content: "\e60a";
+}
+
+.icon-beibaoren:before {
+  content: "\ea0f";
+}
+
+.icon-quanxianguanli:before {
+  content: "\e61a";
+}
+
+.icon-jiaoseguanli:before {
+  content: "\e694";
+}
+
+.icon-user-manage:before {
+  content: "\e607";
+}
+
+.icon-yonghuguanli:before {
+  content: "\e662";
+}
+
+.icon-xitongguanli:before {
+  content: "\e66a";
+}
+
+.icon-canshuguanli:before {
   content: "\e60b";
-}
-
-.icon-kubernetes:before {
-  content: "\ebee";
-}
-
-.icon-bxl-kubernetes:before {
-  content: "\e6f7";
-}
-
-.icon-service:before {
-  content: "\e941";
-}
-
-.icon-rongqi:before {
-  content: "\e609";
-}
-
-.icon-zu1773:before {
-  content: "\e62c";
-}
-
-.icon-code-branch-full:before {
-  content: "\e993";
-}
-
-.icon-yingyong:before {
-  content: "\e64f";
-}
-
-.icon-yunweiguanli:before {
-  content: "\e61e";
-}
-
-.icon-DeploymentUnit:before {
-  content: "\e613";
 }
 

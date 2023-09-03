@@ -34,3 +34,28 @@ export function modifySysParam(data) {
   return axios.post('/adp-management/sysParam/modifySysParam', data)
 }
 
+// ====================================== 用户管理 ======================================
+export function getAccountPage(data) {
+  return axios.post('/adp-management/accAccount/getAccountPage', data)
+}
+
+export function addAccount(data) {
+  return axios.post('/adp-management/accAccount/addAccount', data)
+}
+
+export function getByAccountNo(data) {
+  return axios.post(`/adp-management/accAccount/getByAccountNo/${data}`)
+}
+
+export function modifyAccount(data) {
+  return axios.post('/adp-management/accAccount/modifyAccount', data)
+}
+
+export function removeAccount(data) {
+  return axios.post(`/adp-management/accAccount/removeAccount/${data}`)
+}
+
+export function getMenuAndSubMenuList() {
+  return axios.post('/adp-management/menu/getMenuAndSubMenuList')
+}
+

@@ -22,7 +22,15 @@ const router = new Router({
       },
       children: [
         {
-          path: '/systemParamManagement',
+          path: '/accountManagement/accountList',
+          name: 'Account',
+          component: (resolve) => require(['@/views/account/Account.vue'], resolve),
+          meta: {
+            title: '用户管理'
+          },
+        },
+        {
+          path: '/systemManagement/systemParamManagement',
           name: 'SystemParamManagement',
           component: (resolve) => require(['@/views/systemManagement/SystemParamManagement.vue'], resolve),
           meta: {
