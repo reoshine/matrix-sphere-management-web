@@ -60,7 +60,7 @@ export function getMenuAndSubMenuList() {
 }
 
 // ====================================== 角色管理 ======================================
-export function getById(data) {
+export function getRoleById(data) {
   return axios.get(`/adp-management/role/getById/${data}`)
 }
 
@@ -80,3 +80,28 @@ export function removeRole(data) {
   return axios.post(`/adp-management/role/removeRole/${data}`)
 }
 
+export function addRoleMenu(data) {
+  return axios.post('/adp-management/role/addRoleMenu', data)
+}
+
+// ====================================== 权限管理 ======================================
+
+export function getAuthorityById(data) {
+  return axios.get(`/adp-management/authority/getById/${data}`)
+}
+
+export function getAuthorityPage(data) {
+  return axios.post('/adp-management/authority/getAuthorityPage', data)
+}
+
+export function addAuthority(data) {
+  return axios.post('/adp-management/authority/addAuthority', data)
+}
+
+export function modifyAuthority(data) {
+  return axios.get('/adp-management/authority/modifyAuthority', data)
+}
+
+export function removeAuthority(data) {
+  return axios.get(`/adp-management/authority/removeAuthority/${data}`)
+}

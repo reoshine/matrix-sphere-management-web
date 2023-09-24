@@ -41,9 +41,11 @@
         </el-switch>
       </template>
     </el-table-column>
-    <el-table-column label="操作">
+    <el-table-column label="操作" width="500px">
       <template slot-scope="scope">
         <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyRole(scope.row)">修 改</el-button>
+        <el-button size="small" type="primary" icon="el-icon-delete" @click="roleMenuAllocation">菜单分配</el-button>
+        <el-button size="small" type="primary" icon="el-icon-delete" @click="roleMenuDialogVisible = true">权限分配</el-button>
         <el-button size="small" type="danger" icon="el-icon-delete" @click="removeRole(scope.row)">删 除</el-button>
       </template>
     </el-table-column>
@@ -66,7 +68,7 @@
   <el-drawer
       :title="drawerTitle"
       :before-close="handleClose"
-      :visible.sync="dialog"
+      :visible.sync="showDrawer"
       direction="rtl"
       custom-class="demo-drawer"
       ref="drawer">
@@ -98,16 +100,71 @@
       </el-button>
     </div>
   </el-drawer>
+
+  <!-- 角色菜单分配 -->
+  <el-dialog
+      title="为角色分配菜单"
+      :visible.sync="roleMenuDialogVisible"
+      width="60%"
+      :before-close="handleClose">
+    <el-tree
+        ref="tree"
+        :data="menuList"
+        show-checkbox
+        node-key="id"
+        default-expand-all
+        :default-checked-keys="[5]"
+        @check="(row, checked) => { roleMenuAllocationChange(row, checked) }"
+        :props="defaultProps">
+    </el-tree>
+<!--    <el-table-->
+<!--        :data="menuList"-->
+<!--        style="width: 100%"-->
+<!--        :span-method="arraySpanMethod"-->
+<!--        row-key="id"-->
+<!--        default-expand-all-->
+<!--        :tree-props="{children: 'children', hasChildren: 'hasChildren'}">-->
+<!--      <el-table-column type="selection" width="55"></el-table-column>-->
+<!--      <el-table-column prop="menuName" label="菜单名称" width="200"></el-table-column>-->
+<!--      <el-table-column prop="menuCode" label="菜单编码" width="400"></el-table-column>-->
+<!--      <el-table-column prop="createByName" label="创建人"></el-table-column>-->
+<!--    </el-table>-->
+
+    <span slot="footer" class="dialog-footer">
+    <el-button @click="roleMenuDialogVisible = false">取 消</el-button>
+    <el-button type="primary" @click="roleMenuAllocationSave">确 定</el-button>
+  </span>
+  </el-dialog>
+
 </div>
 </template>
 
 <script>
-import {addRole, getById, getRolePage, modifyRole, removeRole} from "@/api/api";
+import {addRole, addRoleMenu, getMenuAndSubMenuList, getRoleById, getRolePage, modifyRole, removeRole} from "@/api/api";
 
 export default {
   name: "role",
   data() {
     return {
+      menuList: [
+        {
+          id: '',
+          menuCode: '',
+          menuName: '',
+          icon: '',
+          sortNo: '',
+          patentFlag: '',
+          parentId: '',
+          createBy: '',
+          createByName: '',
+          children: []
+        }
+      ],
+      defaultProps: {
+        children: 'children',
+        label: 'menuName'
+      },
+
       pageNum: 1,
       pageCount: 10,
       searchText: '',
@@ -124,7 +181,7 @@ export default {
       ],
       drawerTitle: '',
       loading: false,
-      dialog: false,
+      showDrawer: false,
       saveRoleForm: {},
       rolePage: {},
       roleList: [],
@@ -139,8 +196,13 @@ export default {
           { min: 2, max: 20, message: "长度在3到50个字符", trigger: "blur" },
         ]
       },
-    }
 
+      roleMenuDialogVisible: false,
+      roleMenuSave: {
+        roleId: '',
+        menuIdList: []
+      }
+    }
   },
   methods: {
     //分页查询
@@ -175,7 +237,7 @@ export default {
 
     //根据账号查询用户信息
     getById(roleId) {
-      getById(roleId).then(res => {
+      getRoleById(roleId).then(res => {
         if (res.data.code === 2000) {
           this.saveRoleForm = res.data.body
         }
@@ -188,7 +250,7 @@ export default {
       })
     },
 
-
+    //抽屉关闭
     handleClose() {
       if (this.loading) {
         return;
@@ -205,19 +267,19 @@ export default {
     addRole() {
       this.saveRoleForm = {}
       this.drawerTitle = '新增角色'
-      this.dialog = true
+      this.showDrawer = true
     },
 
     //修改按钮
     modifyRole(role) {
       this.drawerTitle = '修改角色'
-      this.dialog = true
+      this.showDrawer = true
       this.getById(role.id)
     },
 
     //抽屉取消按钮
     cancelForm() {
-      this.dialog = false
+      this.showDrawer = false
       this.$refs.saveRoleRulesRef.resetFields()
     },
 
@@ -234,7 +296,7 @@ export default {
                 message: '新增成功!',
                 duration: 2000
               });
-              this.dialog = false
+              this.showDrawer = false
               this.getRolePage({
                 pageNum: this.pageNum,
                 pageCount: this.pageCount,
@@ -280,7 +342,7 @@ export default {
             message: '修改成功!',
             duration: 1000,
             onClose: () => {
-              this.dialog = false
+              this.showDrawer = false
               this.getRolePage({
                 pageNum: this.pageNum,
                 pageCount: this.pageCount,
@@ -330,6 +392,63 @@ export default {
         })
       })
     },
+
+    roleMenuAllocation() {
+      this.roleMenuDialogVisible = true
+      this.getMenuAndSubMenuList()
+    },
+
+    roleMenuAllocationChange(row, checked) {
+      console.log(row)
+      let roleId = row.id;
+      let menuIdList = this.$refs.tree.getCheckedKeys().concat(this.$refs.tree.getHalfCheckedKeys());
+      this.roleMenuSave = {
+        roleId,
+        menuIdList
+      }
+    },
+
+    roleMenuAllocationSave() {
+      addRoleMenu({
+        ...this.roleMenuSave
+      }).then(res => {
+        if (res.data.code === 2000) {
+          this.$message({
+            type: 'success',
+            message: '保存成功!',
+            duration: 2000
+          });
+          this.roleMenuDialogVisible = false
+        } else {
+          this.$message({
+            message: res.data.message,
+            type: 'error',
+            duration: 2000,
+          });
+        }
+      }).catch(err => {
+        this.$message({
+          message: '保存角色菜单关系失败，原因：' + err,
+          type: 'error',
+          duration: 2000,
+        });
+      })
+    },
+
+    //获取菜单列表
+    getMenuAndSubMenuList() {
+      getMenuAndSubMenuList(1).then(res => {
+        if (res.data.code === 2000) {
+          this.menuList = res.data.body
+        }
+      }).catch(err => {
+        this.$message({
+          message: '分页查询用户列表失败，原因：' + err,
+          type: 'error',
+          duration: 2000,
+        });
+      })
+    }
   },
   created() {
     let data = {

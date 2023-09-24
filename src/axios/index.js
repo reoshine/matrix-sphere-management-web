@@ -13,7 +13,7 @@ axios.interceptors.request.use(config => {
 
 // 返回值如果是4003需要登录
 axios.interceptors.response.use(res => {
-  if (res.data.code === 4003) {
+  if (res.status === 4003) {
     swal({
       title: '登录已失效，请重新登录！',
       type: 'error',
@@ -24,11 +24,11 @@ axios.interceptors.response.use(res => {
       localStorage.removeItem('adpSsoToken')
       localStorage.removeItem('adpSsoRefreshToken')
       logout().then(res => {
-        calStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://localhost:7001/oauth2/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/sso/callback';
+        localStorage.removeItem("adpSsoToken")
+        window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
       }).catch(err => {
         localStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://localhost:7001/oauth2/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/sso/callback';
+        window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
       })
     })
   }

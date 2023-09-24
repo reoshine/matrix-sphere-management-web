@@ -30,9 +30,25 @@ const router = new Router({
           },
         },
         {
+          path: '/accountManagement/authorityManagement',
+          name: 'Authority',
+          component: (resolve) => require(['@/views/authority/Authority.vue'], resolve),
+          meta: {
+            title: '权限管理'
+          },
+        },
+        {
           path: '/accountManagement/roleManagement',
-          name: 'Account',
+          name: 'Role',
           component: (resolve) => require(['@/views/role/Role.vue'], resolve),
+          meta: {
+            title: '角色管理'
+          },
+        },
+        {
+          path: '/accountManagement/roleAuthority',
+          name: 'RoleAuthority',
+          component: (resolve) => require(['@/views/role/RoleAuthority.vue'], resolve),
           meta: {
             title: '角色管理'
           },

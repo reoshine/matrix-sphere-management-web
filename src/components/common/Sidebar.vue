@@ -10,7 +10,7 @@
       unique-opened
       router>
       <template v-for="menu in menuList">
-        <template v-if="menu.subMenuList">
+        <template v-if="menu.children">
           <el-submenu
             :index="menu.menuCode"
             :key="menu.menuCode">
@@ -20,7 +20,7 @@
               <span slot="title">{{ menu.menuName }}</span>
             </template>
 
-            <template v-for="subMenu in menu.subMenuList">
+            <template v-for="subMenu in menu.children">
               <!-- 显示有子菜单的二级菜单 -->
               <el-submenu
                 v-if="subMenu.subMenuList"
@@ -75,7 +75,7 @@ export default {
           parentId: '',
           createBy: '',
           createByName: '',
-          subMenuList: []
+          children: []
         }
       ],
     }
