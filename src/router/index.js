@@ -30,6 +30,14 @@ const router = new Router({
           },
         },
         {
+          path: '/accountManagement/roleManagement',
+          name: 'Account',
+          component: (resolve) => require(['@/views/role/Role.vue'], resolve),
+          meta: {
+            title: '角色管理'
+          },
+        },
+        {
           path: '/systemManagement/systemParamManagement',
           name: 'SystemParamManagement',
           component: (resolve) => require(['@/views/systemManagement/SystemParamManagement.vue'], resolve),

@@ -59,3 +59,24 @@ export function getMenuAndSubMenuList() {
   return axios.post('/adp-management/menu/getMenuAndSubMenuList')
 }
 
+// ====================================== 角色管理 ======================================
+export function getById(data) {
+  return axios.get(`/adp-management/role/getById/${data}`)
+}
+
+export function getRolePage(data) {
+  return axios.post('/adp-management/role/getRolePage', data)
+}
+
+export function modifyRole(data) {
+  return axios.post('/adp-management/role/modifyRole', data)
+}
+
+export function addRole(data) {
+  return axios.post('/adp-management/role/addRole', data)
+}
+
+export function removeRole(data) {
+  return axios.post(`/adp-management/role/removeRole/${data}`)
+}
+

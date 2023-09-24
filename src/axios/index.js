@@ -1,5 +1,4 @@
 import axios from 'axios'
-import router from "@/router";
 import swal from 'sweetalert2'
 import {logout} from "@/api/api";
 
@@ -26,10 +25,10 @@ axios.interceptors.response.use(res => {
       localStorage.removeItem('adpSsoRefreshToken')
       logout().then(res => {
         calStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://localhost:7001/adp-sso/oauth/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/adp-sso/sso/callback';
+        window.location.href = 'http://localhost:7001/oauth2/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/sso/callback';
       }).catch(err => {
         localStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://localhost:7001/adp-sso/oauth/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/adp-sso/sso/callback';
+        window.location.href = 'http://localhost:7001/oauth2/authorize?response_type=code&scope=all&client_id=adp-management&state=ok&redirect_uri=http://localhost:7001/sso/callback';
       })
     })
   }

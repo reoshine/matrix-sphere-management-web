@@ -41,7 +41,7 @@
 
 <script>
 import qs from "qs";
-import {login, authorize} from '@/api/api'
+import {login} from '@/api/api'
 
 export default {
   name: "Login",
@@ -55,8 +55,8 @@ export default {
       },
 
       auth: {
-        username: 'oauth2-client-1',
-        password: 'oauth2-client-1',
+        username: 'adp-management',
+        password: 'adp-management-secret',
       },
 
       rules: {
@@ -89,7 +89,7 @@ export default {
               }).then(() => {
                 localStorage.setItem("adpSsoToken", res.data.access_token);
                 localStorage.setItem("adpSsoRefreshToken", res.data.refresh_token);
-                this.$router.replace("/systemParamManagement");
+                this.$router.replace("/systemManagement/systemParamManagement");
               });
             } else {
               console.log(res);
@@ -108,9 +108,9 @@ export default {
       });
     },
 
-    async authorize() {
-      await authorize().then()
-    }
+    // async authorize() {
+    //   await authorize().then()
+    // }
   },
   created() {
     let loginUrl = window.location.href
@@ -123,14 +123,10 @@ export default {
         let tokenStr = params[1].split('=')
         if (tokenStr[0] === 'accessToken') {
           localStorage.setItem("adpSsoToken", tokenStr[1]);
-          this.$router.replace("/systemParamManagement");
+          this.$router.replace("/systemManagement/systemParamManagement");
         }
       }
     }
-    if (loginUrl.includes('/oauth/authorize')) {
-
-    }
-
   }
 };
 </script>

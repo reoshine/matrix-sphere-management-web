@@ -52,7 +52,7 @@
   </el-table>
 
   <!-- 分页条 -->
-  <div class="accountPage block">
+  <div class="rolePage block">
     <el-pagination
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
@@ -364,7 +364,7 @@ export default {
   margin-bottom: 10px;
 }
 
-.accountPage {
+.rolePage {
   position: absolute;
   bottom: 10px;
   right: 10px
