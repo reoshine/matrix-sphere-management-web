@@ -44,8 +44,8 @@
     <el-table-column label="操作" width="500px">
       <template slot-scope="scope">
         <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyRole(scope.row)">修 改</el-button>
-        <el-button size="small" type="primary" icon="el-icon-delete" @click="roleMenuAllocation">菜单分配</el-button>
-        <el-button size="small" type="primary" icon="el-icon-delete" @click="roleMenuDialogVisible = true">权限分配</el-button>
+        <el-button size="small" type="primary" icon="el-icon-delete" @click="roleMenuAllocation(scope.row)">菜单分配</el-button>
+        <el-button size="small" type="primary" icon="el-icon-delete" @click="showRoleMenuDrawer = true">权限分配</el-button>
         <el-button size="small" type="danger" icon="el-icon-delete" @click="removeRole(scope.row)">删 除</el-button>
       </template>
     </el-table-column>
@@ -64,10 +64,10 @@
     </el-pagination>
   </div>
 
-  <!-- 用户信息编辑抽屉 -->
+  <!-- 角色编辑抽屉 -->
   <el-drawer
       :title="drawerTitle"
-      :before-close="handleClose"
+      :before-close="roleModifyDrawerClose"
       :visible.sync="showDrawer"
       direction="rtl"
       custom-class="demo-drawer"
@@ -91,7 +91,7 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <el-button style="margin-left: 20px" @click="cancelForm">取 消</el-button>
+      <el-button style="margin-left: 20px" @click="roleModifyDrawerCloseConfirm">取 消</el-button>
       <el-button type="primary" v-if="drawerTitle === '新增角色'"
                  @click="addRoleConfirm(saveRoleForm)" :loading="loading">{{loading ? '提交中 ...' : '确 定'}}
       </el-button>
@@ -101,46 +101,43 @@
     </div>
   </el-drawer>
 
-  <!-- 角色菜单分配 -->
-  <el-dialog
+  <!-- 角色菜单关系编辑抽屉 -->
+  <el-drawer
       title="为角色分配菜单"
-      :visible.sync="roleMenuDialogVisible"
-      width="60%"
-      :before-close="handleClose">
-    <el-tree
-        ref="tree"
-        :data="menuList"
-        show-checkbox
-        node-key="id"
-        default-expand-all
-        :default-checked-keys="[5]"
-        @check="(row, checked) => { roleMenuAllocationChange(row, checked) }"
-        :props="defaultProps">
-    </el-tree>
-<!--    <el-table-->
-<!--        :data="menuList"-->
-<!--        style="width: 100%"-->
-<!--        :span-method="arraySpanMethod"-->
-<!--        row-key="id"-->
-<!--        default-expand-all-->
-<!--        :tree-props="{children: 'children', hasChildren: 'hasChildren'}">-->
-<!--      <el-table-column type="selection" width="55"></el-table-column>-->
-<!--      <el-table-column prop="menuName" label="菜单名称" width="200"></el-table-column>-->
-<!--      <el-table-column prop="menuCode" label="菜单编码" width="400"></el-table-column>-->
-<!--      <el-table-column prop="createByName" label="创建人"></el-table-column>-->
-<!--    </el-table>-->
-
-    <span slot="footer" class="dialog-footer">
-    <el-button @click="roleMenuDialogVisible = false">取 消</el-button>
-    <el-button type="primary" @click="roleMenuAllocationSave">确 定</el-button>
-  </span>
-  </el-dialog>
-
+      :before-close="roleMenuDrawerClose"
+      :visible.sync="showRoleMenuDrawer"
+      direction="rtl"
+      custom-class="demo-drawer"
+      ref="roleMenuDrawer">
+    <div class="demo-drawer__content">
+      <el-tree
+          ref="roleMenuTree"
+          :data="menuList"
+          show-checkbox
+          node-key="id"
+          default-expand-all
+          :default-checked-keys="roleMenu.menuIdList"
+          @check="(row, checked) => { roleMenuAllocationChange(row, checked) }"
+          :props="defaultProps">
+      </el-tree>
+      <el-button style="margin-left: 20px" @click="showRoleMenuDrawer = false">取 消</el-button>
+      <el-button type="primary" @click="roleMenuAllocationSave">确 定</el-button>
+    </div>
+  </el-drawer>
 </div>
 </template>
 
 <script>
-import {addRole, addRoleMenu, getMenuAndSubMenuList, getRoleById, getRolePage, modifyRole, removeRole} from "@/api/api";
+import {
+  addRole,
+  addRoleMenu,
+  getMenuList,
+  getRoleById,
+  getRoleMenuByRoleId,
+  getRolePage,
+  modifyRole,
+  removeRole
+} from "@/api/api";
 
 export default {
   name: "role",
@@ -183,6 +180,7 @@ export default {
       loading: false,
       showDrawer: false,
       saveRoleForm: {},
+      role: {},
       rolePage: {},
       roleList: [],
 
@@ -197,8 +195,13 @@ export default {
         ]
       },
 
-      roleMenuDialogVisible: false,
+      showRoleMenuDrawer: false,
       roleMenuSave: {
+        roleId: '',
+        menuIdList: []
+      },
+
+      roleMenu: {
         roleId: '',
         menuIdList: []
       }
@@ -250,14 +253,27 @@ export default {
       })
     },
 
-    //抽屉关闭
-    handleClose() {
+    //角色编辑抽屉关闭
+    roleModifyDrawerClose() {
       if (this.loading) {
         return;
       }
       this.$confirm('确认关闭吗？')
           .then(_ => {
-            this.cancelForm();
+            this.roleModifyDrawerCloseConfirm();
+          })
+          .catch(_ => {
+          });
+    },
+
+    //角色菜单分配抽屉关闭
+    roleMenuDrawerClose() {
+      if (this.loading) {
+        return;
+      }
+      this.$confirm('确认关闭吗？')
+          .then(_ => {
+            this.roleMenuDrawerCloseConfirm();
           })
           .catch(_ => {
           });
@@ -277,10 +293,15 @@ export default {
       this.getById(role.id)
     },
 
-    //抽屉取消按钮
-    cancelForm() {
+    //角色编辑抽屉取消按钮
+    roleModifyDrawerCloseConfirm() {
       this.showDrawer = false
       this.$refs.saveRoleRulesRef.resetFields()
+    },
+
+    //角色菜单分配抽屉取消按钮
+    roleMenuDrawerCloseConfirm() {
+      this.showRoleMenuDrawer = false
     },
 
     //新增用户信息确认
@@ -393,21 +414,29 @@ export default {
       })
     },
 
-    roleMenuAllocation() {
-      this.roleMenuDialogVisible = true
-      this.getMenuAndSubMenuList()
+    //点击菜单分配按钮查询菜单列表，角色菜单关联信息
+    roleMenuAllocation(role) {
+      this.role = role
+      this.showRoleMenuDrawer = true
+      this.getMenuList()
+      this.getRoleMenuByRoleId(role.id)
+      this.roleMenuSave = {
+        roleId: this.roleMenu.roleId,
+        menuIdList: this.roleMenu.menuIdList
+      }
     },
 
+    //角色菜单弹窗复选框变化
     roleMenuAllocationChange(row, checked) {
-      console.log(row)
-      let roleId = row.id;
-      let menuIdList = this.$refs.tree.getCheckedKeys().concat(this.$refs.tree.getHalfCheckedKeys());
+      let roleId = this.role.id;
+      let menuIdList = this.$refs.roleMenuTree.getCheckedKeys().concat(this.$refs.roleMenuTree.getHalfCheckedKeys());
       this.roleMenuSave = {
         roleId,
         menuIdList
       }
     },
 
+    //角色菜单关联关系保存
     roleMenuAllocationSave() {
       addRoleMenu({
         ...this.roleMenuSave
@@ -418,7 +447,7 @@ export default {
             message: '保存成功!',
             duration: 2000
           });
-          this.roleMenuDialogVisible = false
+          this.showRoleMenuDrawer = false
         } else {
           this.$message({
             message: res.data.message,
@@ -436,14 +465,29 @@ export default {
     },
 
     //获取菜单列表
-    getMenuAndSubMenuList() {
-      getMenuAndSubMenuList(1).then(res => {
+    getMenuList() {
+      getMenuList(1).then(res => {
         if (res.data.code === 2000) {
           this.menuList = res.data.body
         }
       }).catch(err => {
         this.$message({
           message: '分页查询用户列表失败，原因：' + err,
+          type: 'error',
+          duration: 2000,
+        });
+      })
+    },
+
+    //获取角色菜单关系
+    getRoleMenuByRoleId(roleId) {
+      getRoleMenuByRoleId(roleId).then(res => {
+        if (res.data.code === 2000) {
+          this.roleMenu = res.data.body
+        }
+      }).catch(err => {
+        this.$message({
+          message: '查询用户菜单关系失败，原因：' + err,
           type: 'error',
           duration: 2000,
         });
@@ -487,6 +531,9 @@ export default {
     .el-input {
       width: 80%;
     }
+  }
+  .el-tree {
+    margin-bottom: 20px;
   }
 }
 </style>

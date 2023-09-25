@@ -57,7 +57,7 @@
 
 <script>
 import bus from '@/util/bus';
-import {getMenuAndSubMenuList} from "@/api/api";
+import {getMenuList} from "@/api/api";
 
 export default {
   name: "Sidebar",
@@ -83,7 +83,7 @@ export default {
 
   methods: {
     getMenuAndSubMenuList() {
-      getMenuAndSubMenuList(1).then(res => {
+      getMenuList(1).then(res => {
         if (res.data.code === 2000) {
           this.menuList = res.data.body
         }

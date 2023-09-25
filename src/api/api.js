@@ -55,8 +55,8 @@ export function removeAccount(data) {
   return axios.post(`/adp-management/accAccount/removeAccount/${data}`)
 }
 
-export function getMenuAndSubMenuList() {
-  return axios.post('/adp-management/menu/getMenuAndSubMenuList')
+export function getMenuList() {
+  return axios.post('/adp-management/menu/getMenuList')
 }
 
 // ====================================== 角色管理 ======================================
@@ -82,6 +82,10 @@ export function removeRole(data) {
 
 export function addRoleMenu(data) {
   return axios.post('/adp-management/role/addRoleMenu', data)
+}
+
+export function getRoleMenuByRoleId(data) {
+  return axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
 }
 
 // ====================================== 权限管理 ======================================
