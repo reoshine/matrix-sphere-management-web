@@ -117,7 +117,8 @@
           node-key="id"
           default-expand-all
           :default-checked-keys="roleMenu.menuIdList"
-          @check="(row, checked) => { roleMenuAllocationChange(row, checked) }"
+          @check="(row, checked) => { roleMenuAllocationCheck(row, checked) }"
+          @check-change="(row, checked) => roleMenuAllocationChange(row, checked)"
           :props="defaultProps">
       </el-tree>
       <el-button style="margin-left: 20px" @click="showRoleMenuDrawer = false">取 消</el-button>
@@ -415,25 +416,31 @@ export default {
     },
 
     //点击菜单分配按钮查询菜单列表，角色菜单关联信息
-    roleMenuAllocation(role) {
+    async roleMenuAllocation(role) {
       this.role = role
       this.showRoleMenuDrawer = true
       this.getMenuList()
-      this.getRoleMenuByRoleId(role.id)
+      let roleMenu = await this.getRoleMenuByRoleId(role.id)
+      if (roleMenu) {
+        this.roleMenuSave = {
+          roleId: roleMenu.roleId,
+          menuIdList: roleMenu.menuIdList
+        }
+      }
+    },
+
+    roleMenuAllocationCheck(row, checked) {
+      console.log(row, checked)
+      let menuIdList = this.$refs.roleMenuTree.getCheckedKeys().concat(this.$refs.roleMenuTree.getHalfCheckedKeys());
+      console.log(menuIdList)
       this.roleMenuSave = {
-        roleId: this.roleMenu.roleId,
-        menuIdList: this.roleMenu.menuIdList
+        roleId: this.role.id,
+        menuIdList: menuIdList
       }
     },
 
     //角色菜单弹窗复选框变化
     roleMenuAllocationChange(row, checked) {
-      let roleId = this.role.id;
-      let menuIdList = this.$refs.roleMenuTree.getCheckedKeys().concat(this.$refs.roleMenuTree.getHalfCheckedKeys());
-      this.roleMenuSave = {
-        roleId,
-        menuIdList
-      }
     },
 
     //角色菜单关联关系保存
@@ -447,6 +454,7 @@ export default {
             message: '保存成功!',
             duration: 2000
           });
+          this.roleMenuSave = {}
           this.showRoleMenuDrawer = false
         } else {
           this.$message({
@@ -480,10 +488,14 @@ export default {
     },
 
     //获取角色菜单关系
-    getRoleMenuByRoleId(roleId) {
-      getRoleMenuByRoleId(roleId).then(res => {
+    async getRoleMenuByRoleId(roleId) {
+      let result
+      await getRoleMenuByRoleId(roleId).then(res => {
         if (res.data.code === 2000) {
-          this.roleMenu = res.data.body
+          if (res.data.body) {
+            this.roleMenu = res.data.body
+          }
+          result = res.data.body
         }
       }).catch(err => {
         this.$message({
@@ -492,6 +504,7 @@ export default {
           duration: 2000,
         });
       })
+      return result
     }
   },
   created() {

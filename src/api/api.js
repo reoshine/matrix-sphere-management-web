@@ -84,8 +84,19 @@ export function addRoleMenu(data) {
   return axios.post('/adp-management/role/addRoleMenu', data)
 }
 
+// export function getRoleMenuByRoleId(data) {
+//   return axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
+// }
+
 export function getRoleMenuByRoleId(data) {
-  return axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
+  return new Promise((resolve, reject) => {
+    axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
+        .then(response => {
+      resolve(response)
+    }, err => {
+      reject(err)
+    })
+  })
 }
 
 // ====================================== 权限管理 ======================================

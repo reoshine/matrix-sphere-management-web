@@ -43,9 +43,10 @@
         </el-switch>
       </template>
     </el-table-column>
-    <el-table-column label="操作">
+    <el-table-column label="操作" width="300">
       <template slot-scope="scope">
         <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyAccount(scope.row)">修 改</el-button>
+        <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyAccount(scope.row)">角色分配</el-button>
         <el-button size="small" type="danger" icon="el-icon-delete" @click="removeAccount(scope.row)">删 除</el-button>
       </template>
     </el-table-column>
@@ -109,6 +110,33 @@
       </el-button>
     </div>
   </el-drawer>
+
+  <!-- 用户角色分配抽屉 -->
+  <el-drawer
+      title="为用户分配角色"
+      :before-close="handleClose"
+      :visible.sync="dialog"
+      direction="rtl"
+      custom-class="demo-drawer"
+      ref="drawer"
+      size="38%">
+    <div class="demo-drawer__content">
+      <el-transfer
+          :titles="['未分配的角色', '已分配的角色']"
+          v-model="value"
+          :data="data">
+      </el-transfer>
+
+
+      <el-button style="margin-left: 20px" @click="cancelForm">取 消</el-button>
+      <el-button type="primary" v-if="drawerTitle === '新增用户信息'"
+                 @click="addAccountConfirm(saveAccountForm)" :loading="loading">{{loading ? '提交中 ...' : '确 定'}}
+      </el-button>
+      <el-button type="primary" v-else-if="drawerTitle === '修改用户信息'"
+                 @click="modifyAccountConfirm(saveAccountForm)" :loading="loading">{{loading ? '提交中 ...' : '确 定'}}
+      </el-button>
+    </div>
+  </el-drawer>
 </div>
 </template>
 
@@ -119,6 +147,22 @@ export default {
   name: "account",
   data() {
     return {
+      data: [
+        {
+          key: 1,
+          label: 'aa'
+        },
+        {
+          key: 2,
+          label: 'bb'
+        },
+        {
+          key: 3,
+          label: 'cc'
+        }
+      ],
+      value: [1],
+
       pageNum: 1,
       pageCount: 10,
       searchText: '',
@@ -376,6 +420,9 @@ export default {
     .el-input {
       width: 80%;
     }
+  }
+  .el-transfer {
+    margin-bottom: 20px;
   }
 }
 </style>
