@@ -59,6 +59,10 @@ export function getMenuList() {
   return axios.post('/adp-management/menu/getMenuList')
 }
 
+export function addAccountRole(data) {
+  return axios.post('/adp-management/accAccount/addAccountRole', data)
+}
+
 // ====================================== 角色管理 ======================================
 export function getRoleById(data) {
   return axios.get(`/adp-management/role/getById/${data}`)
@@ -84,10 +88,6 @@ export function addRoleMenu(data) {
   return axios.post('/adp-management/role/addRoleMenu', data)
 }
 
-// export function getRoleMenuByRoleId(data) {
-//   return axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
-// }
-
 export function getRoleMenuByRoleId(data) {
   return new Promise((resolve, reject) => {
     axios.get(`/adp-management/role/getRoleMenuByRoleId/${data}`)
@@ -97,6 +97,10 @@ export function getRoleMenuByRoleId(data) {
       reject(err)
     })
   })
+}
+
+export function getRoleList() {
+  return axios.get('/adp-management/role/getRoleList')
 }
 
 // ====================================== 权限管理 ======================================

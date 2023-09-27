@@ -31,9 +31,9 @@
   <el-table v-show="accountPage.total > 0" :data="accountPage.data" border>
     <el-table-column type="index"></el-table-column>
     <el-table-column prop="accountNo" label="用户账号"></el-table-column>
-    <el-table-column prop="accountName" label="用户账号名称"></el-table-column>
+    <el-table-column prop="accountName" label="账号名称"></el-table-column>
     <el-table-column prop="cellPhone" label="用户电话"></el-table-column>
-    <el-table-column prop="idCardNo" label="用户身份证号"></el-table-column>
+    <el-table-column prop="idCardNo" label="过期时间"></el-table-column>
     <el-table-column prop="createByName" label="创建人"></el-table-column>
     <el-table-column prop="enabled" label="启用状态">
       <template slot-scope="scope">
@@ -46,7 +46,7 @@
     <el-table-column label="操作" width="300">
       <template slot-scope="scope">
         <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyAccount(scope.row)">修 改</el-button>
-        <el-button size="small" type="primary" icon="el-icon-edit" @click="modifyAccount(scope.row)">角色分配</el-button>
+        <el-button size="small" type="primary" icon="el-icon-edit" @click="roleAllocation(scope.row)">角色分配</el-button>
         <el-button size="small" type="danger" icon="el-icon-delete" @click="removeAccount(scope.row)">删 除</el-button>
       </template>
     </el-table-column>
@@ -68,8 +68,8 @@
   <!-- 用户信息编辑抽屉 -->
   <el-drawer
       :title="drawerTitle"
-      :before-close="handleClose"
-      :visible.sync="dialog"
+      :before-close="handleAccountDrawerClose"
+      :visible.sync="roleAllocationDialog"
       direction="rtl"
       custom-class="demo-drawer"
       ref="drawer">
@@ -101,7 +101,7 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <el-button style="margin-left: 20px" @click="cancelForm">取 消</el-button>
+      <el-button style="margin-left: 20px" @click="accountDialogCancel">取 消</el-button>
       <el-button type="primary" v-if="drawerTitle === '新增用户信息'"
                  @click="addAccountConfirm(saveAccountForm)" :loading="loading">{{loading ? '提交中 ...' : '确 定'}}
       </el-button>
@@ -114,21 +114,20 @@
   <!-- 用户角色分配抽屉 -->
   <el-drawer
       title="为用户分配角色"
-      :before-close="handleClose"
-      :visible.sync="dialog"
+      :before-close="handleRoleAllocationDrawerClose"
+      :visible.sync="roleAllocationDialog"
       direction="rtl"
       custom-class="demo-drawer"
-      ref="drawer"
+      ref="roleAllocationDrawer"
       size="38%">
     <div class="demo-drawer__content">
       <el-transfer
           :titles="['未分配的角色', '已分配的角色']"
-          v-model="value"
-          :data="data">
+          v-model="allocationRoleId"
+          :data="roleList"
+          @change="roleAllocationConfirm">
       </el-transfer>
-
-
-      <el-button style="margin-left: 20px" @click="cancelForm">取 消</el-button>
+      <el-button style="margin-left: 20px" @click="roleAllocationDialogCancel">取 消</el-button>
       <el-button type="primary" v-if="drawerTitle === '新增用户信息'"
                  @click="addAccountConfirm(saveAccountForm)" :loading="loading">{{loading ? '提交中 ...' : '确 定'}}
       </el-button>
@@ -141,27 +140,23 @@
 </template>
 
 <script>
-import {addAccount, getAccountPage, getByAccountNo, modifyAccount, removeAccount} from "@/api/api";
+import {
+  addAccount,
+  addAccountRole,
+  getAccountPage,
+  getByAccountNo,
+  getRoleList,
+  modifyAccount,
+  removeAccount
+} from "@/api/api";
+import bus from "@/util/bus";
 
 export default {
   name: "account",
   data() {
     return {
-      data: [
-        {
-          key: 1,
-          label: 'aa'
-        },
-        {
-          key: 2,
-          label: 'bb'
-        },
-        {
-          key: 3,
-          label: 'cc'
-        }
-      ],
-      value: [1],
+      roleList: [],
+      allocationRoleId: [],
 
       pageNum: 1,
       pageCount: 10,
@@ -179,8 +174,10 @@ export default {
       ],
       drawerTitle: '',
       loading: false,
-      dialog: false,
+      accountModifyDialog: false,
+      roleAllocationDialog: false,
       saveAccountForm: {},
+      account: {},
       accountPage: {},
       accountList: [],
 
@@ -256,13 +253,25 @@ export default {
     },
 
 
-    handleClose() {
+    handleAccountDrawerClose() {
       if (this.loading) {
         return;
       }
       this.$confirm('确认关闭吗？')
           .then(_ => {
-            this.cancelForm();
+            this.accountDialogCancel();
+          })
+          .catch(_ => {
+          });
+    },
+
+    handleRoleAllocationDrawerClose() {
+      if (this.loading) {
+        return;
+      }
+      this.$confirm('确认关闭吗？')
+          .then(_ => {
+            this.roleAllocationDialogCancel();
           })
           .catch(_ => {
           });
@@ -272,20 +281,25 @@ export default {
     addAccount() {
       this.saveAccountForm = {}
       this.drawerTitle = '新增用户信息'
-      this.dialog = true
+      this.accountModifyDialog = true
     },
 
     //修改按钮
     modifyAccount(account) {
       this.drawerTitle = '修改用户信息'
-      this.dialog = true
+      this.accountModifyDialog = true
       this.getByAccountNo(account.accountNo)
     },
 
     //抽屉取消按钮
-    cancelForm() {
-      this.dialog = false
+    accountDialogCancel() {
+      this.accountModifyDialog = false
       this.$refs.saveAccountRulesRef.resetFields()
+    },
+
+    //用户角色分配抽屉取消按钮
+    roleAllocationDialogCancel() {
+      this.roleAllocationDialog = false
     },
 
     //新增用户信息确认
@@ -301,7 +315,7 @@ export default {
                 message: '新增成功!',
                 duration: 2000
               });
-              this.dialog = false
+              this.accountModifyDialog = false
               this.getAccountPage()
             }
           }).catch(err => {
@@ -342,11 +356,9 @@ export default {
             message: '修改成功!',
             duration: 1000,
             onClose: () => {
-              this.dialog = false
-              this.getAccountPage()
+              this.accountModifyDialog = false
             }
           });
-
         }
       }).catch(err => {
         this.$message({
@@ -382,6 +394,58 @@ export default {
         })
       })
     },
+
+    roleAllocation(account) {
+      getRoleList().then(res => {
+        if (res.data.code === 2000) {
+          this.roleList = res.data.body.map(item => {
+            return {
+              key: item.id,
+              label: item.roleCode + "-" + item.roleName
+            }
+          })
+          this.roleAllocationDialog = true
+        }
+      }).catch(err => {
+        this.$message({
+          message: '查询用户角色关系列表失败，原因：' + err,
+          type: 'error',
+          duration: 2000,
+        });
+      })
+      bus.$emit('account', account)
+    },
+
+    //添加、删除用户角色关系
+    roleAllocationConfirm(value, direction, movedKeys) {
+      if (direction === 'right') {
+        //添加角色
+        addAccountRole({
+          accountId: this.account.id,
+          roleIdList: value
+        }).then(res => {
+          if (res.data.code === 2000) {
+            this.$message({
+              type: 'success',
+              message: '添加成功!',
+              duration: 1000,
+              onClose: () => {
+                this.roleAllocationDialog = false
+                this.getAccountPage()
+              }
+            });
+          }
+        }).catch(err => {
+          this.$message({
+            message: '删除用户列表失败，原因：' + err,
+            type: 'error',
+            duration: 2000,
+          });
+        })
+      } else {
+        //删除角色
+      }
+    }
   },
   created() {
     let data = {
@@ -391,6 +455,12 @@ export default {
       paging: true
     }
     this.getAccountPage(data)
+  },
+  mounted() {
+    bus.$on('account', data => {
+      console.log(data)
+      this.account = data
+    });
   }
 }
 </script>
