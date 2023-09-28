@@ -32,7 +32,7 @@
     <el-table-column type="index"></el-table-column>
     <el-table-column prop="accountNo" label="用户账号"></el-table-column>
     <el-table-column prop="accountName" label="账号名称"></el-table-column>
-    <el-table-column prop="cellPhone" label="用户电话"></el-table-column>
+    <el-table-column prop="cellPhone" label="所属部门"></el-table-column>
     <el-table-column prop="idCardNo" label="过期时间"></el-table-column>
     <el-table-column prop="createByName" label="创建人"></el-table-column>
     <el-table-column prop="enabled" label="启用状态">
@@ -69,7 +69,7 @@
   <el-drawer
       :title="drawerTitle"
       :before-close="handleAccountDrawerClose"
-      :visible.sync="roleAllocationDialog"
+      :visible.sync="accountModifyDialog"
       direction="rtl"
       custom-class="demo-drawer"
       ref="drawer">
@@ -114,7 +114,6 @@
   <!-- 用户角色分配抽屉 -->
   <el-drawer
       title="为用户分配角色"
-      :before-close="handleRoleAllocationDrawerClose"
       :visible.sync="roleAllocationDialog"
       direction="rtl"
       custom-class="demo-drawer"
@@ -143,11 +142,11 @@
 import {
   addAccount,
   addAccountRole,
-  getAccountPage,
-  getByAccountNo,
+  getAccountPage, getAccountRoleByAccountId,
+  getById,
   getRoleList,
   modifyAccount,
-  removeAccount
+  removeAccount, removeAccountRole
 } from "@/api/api";
 import bus from "@/util/bus";
 
@@ -238,8 +237,8 @@ export default {
     },
 
     //根据账号查询用户信息
-    getByAccountNo(accountNo) {
-      getByAccountNo(accountNo).then(res => {
+    getById(accountId) {
+      getById(accountId).then(res => {
         if (res.data.code === 2000) {
           this.saveAccountForm = res.data.body
         }
@@ -265,18 +264,6 @@ export default {
           });
     },
 
-    handleRoleAllocationDrawerClose() {
-      if (this.loading) {
-        return;
-      }
-      this.$confirm('确认关闭吗？')
-          .then(_ => {
-            this.roleAllocationDialogCancel();
-          })
-          .catch(_ => {
-          });
-    },
-
     //新增按钮
     addAccount() {
       this.saveAccountForm = {}
@@ -288,7 +275,7 @@ export default {
     modifyAccount(account) {
       this.drawerTitle = '修改用户信息'
       this.accountModifyDialog = true
-      this.getByAccountNo(account.accountNo)
+      this.getById(account.id)
     },
 
     //抽屉取消按钮
@@ -395,8 +382,8 @@ export default {
       })
     },
 
-    roleAllocation(account) {
-      getRoleList().then(res => {
+    async roleAllocation(account) {
+      await getRoleList().then(res => {
         if (res.data.code === 2000) {
           this.roleList = res.data.body.map(item => {
             return {
@@ -414,6 +401,20 @@ export default {
         });
       })
       bus.$emit('account', account)
+
+      await getAccountRoleByAccountId(account.id).then(res => {
+        if (res.data.code === 2000) {
+          this.allocationRoleId = res.data.body.map(item => {
+            return item.roleId
+          })
+        }
+      }).catch(err => {
+        this.$message({
+          message: '根据用户id查询用户角色关系列表失败，原因：' + err,
+          type: 'error',
+          duration: 2000,
+        });
+      })
     },
 
     //添加、删除用户角色关系
@@ -428,11 +429,7 @@ export default {
             this.$message({
               type: 'success',
               message: '添加成功!',
-              duration: 1000,
-              onClose: () => {
-                this.roleAllocationDialog = false
-                this.getAccountPage()
-              }
+              duration: 1000
             });
           }
         }).catch(err => {
@@ -444,6 +441,24 @@ export default {
         })
       } else {
         //删除角色
+        removeAccountRole({
+          accountId: this.account.id,
+          roleIdList: movedKeys
+        }).then(res => {
+          if (res.data.code === 2000) {
+            this.$message({
+              type: 'success',
+              message: '删除成功!',
+              duration: 1000
+            });
+          }
+        }).catch(err => {
+          this.$message({
+            message: '删除用户列表失败，原因：' + err,
+            type: 'error',
+            duration: 2000,
+          });
+        })
       }
     }
   },
@@ -458,7 +473,6 @@ export default {
   },
   mounted() {
     bus.$on('account', data => {
-      console.log(data)
       this.account = data
     });
   }

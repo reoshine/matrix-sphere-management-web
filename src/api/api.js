@@ -36,23 +36,23 @@ export function modifySysParam(data) {
 
 // ====================================== 用户管理 ======================================
 export function getAccountPage(data) {
-  return axios.post('/adp-management/accAccount/getAccountPage', data)
+  return axios.post('/adp-management/account/getAccountPage', data)
 }
 
 export function addAccount(data) {
-  return axios.post('/adp-management/accAccount/addAccount', data)
+  return axios.post('/adp-management/account/addAccount', data)
 }
 
-export function getByAccountNo(data) {
-  return axios.post(`/adp-management/accAccount/getByAccountNo/${data}`)
+export function getById(data) {
+  return axios.post(`/adp-management/account/getById/${data}`)
 }
 
 export function modifyAccount(data) {
-  return axios.post('/adp-management/accAccount/modifyAccount', data)
+  return axios.post('/adp-management/account/modifyAccount', data)
 }
 
 export function removeAccount(data) {
-  return axios.post(`/adp-management/accAccount/removeAccount/${data}`)
+  return axios.post(`/adp-management/account/removeAccount/${data}`)
 }
 
 export function getMenuList() {
@@ -60,7 +60,15 @@ export function getMenuList() {
 }
 
 export function addAccountRole(data) {
-  return axios.post('/adp-management/accAccount/addAccountRole', data)
+  return axios.post('/adp-management/account/addAccountRole', data)
+}
+
+export function getAccountRoleByAccountId(data) {
+  return axios.get(`/adp-management/account/getAccountRoleByAccountId/${data}`)
+}
+
+export function removeAccountRole(data) {
+  return axios.post('/adp-management/account/removeAccountRole', data)
 }
 
 // ====================================== 角色管理 ======================================
