@@ -35,7 +35,7 @@
           </span>
           <el-dropdown-menu slot="dropdown">
             <a href="https://github.com/lin-xin/vue-manage-system" target="_blank">
-              <el-dropdown-item>项目仓库</el-dropdown-item>
+              <el-dropdown-item>修改密码</el-dropdown-item>
             </a>
             <el-dropdown-item divided command="loginOut">退出登录</el-dropdown-item>
           </el-dropdown-menu>
@@ -88,11 +88,11 @@ export default {
             showCancelButton: false,
           }).then(() => {
             localStorage.removeItem("adpSsoToken")
-            window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
+            window.location.href = '/adp-sso/sso/login';
           });
         }).catch(err => {
           localStorage.removeItem("adpSsoToken")
-          window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
+          window.location.href = '/adp-sso/sso/login';
         })
       }
     },

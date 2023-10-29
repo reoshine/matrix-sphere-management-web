@@ -1,19 +1,19 @@
 import axios from 'axios'
 import swal from 'sweetalert2'
-import {logout} from "@/api/api";
+import {clientLogin, login, logout} from "@/api/api";
 
 // 设置post请求参数格式为json
 axios.defaults.headers.post['Content-Type'] = 'application/json;charset=UTF-8'
 
 // 发送请求携带请求头
 axios.interceptors.request.use(config => {
-  config.headers.Authorization = `Bearer ${localStorage.getItem('adpSsoToken')}`
+  config.headers.Authorization = localStorage.getItem('adpSsoToken') === null ? null : `Bearer ${localStorage.getItem('adpSsoToken')}`
   return config
 })
 
 // 返回值如果是4003需要登录
 axios.interceptors.response.use(res => {
-  if (res.status === 4003) {
+  if (res.data.code === 4003) {
     swal({
       title: '登录已失效，请重新登录！',
       type: 'error',
@@ -23,13 +23,7 @@ axios.interceptors.response.use(res => {
     }).then(() => {
       localStorage.removeItem('adpSsoToken')
       localStorage.removeItem('adpSsoRefreshToken')
-      logout().then(res => {
-        localStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
-      }).catch(err => {
-        localStorage.removeItem("adpSsoToken")
-        window.location.href = 'http://127.0.0.1:7001/oauth2/authorize?client_id=adp-management&response_type=code&scope=message.read&redirect_uri=http://127.0.0.1:7001/sso/callback';
-      })
+      window.location.href = '/adp-sso/sso/login'
     })
   }
   return res
