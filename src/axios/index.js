@@ -1,6 +1,5 @@
 import axios from 'axios'
 import swal from 'sweetalert2'
-import {clientLogin, login, logout} from "@/api/api";
 
 // 设置post请求参数格式为json
 axios.defaults.headers.post['Content-Type'] = 'application/json;charset=UTF-8'
@@ -23,7 +22,7 @@ axios.interceptors.response.use(res => {
     }).then(() => {
       localStorage.removeItem('adpSsoToken')
       localStorage.removeItem('adpSsoRefreshToken')
-      window.location.href = '/adp-sso/sso/login'
+      window.location.href = '/adp-management/client/login'
     })
   }
   return res

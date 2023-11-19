@@ -65,6 +65,7 @@ const router = new Router({
     }
   ],
   mode: 'history',
+  // base: '/adp-management/',
   linkActiveClass: 'active'
 })
 

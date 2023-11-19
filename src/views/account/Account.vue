@@ -32,8 +32,8 @@
     <el-table-column type="index"></el-table-column>
     <el-table-column prop="accountNo" label="用户账号"></el-table-column>
     <el-table-column prop="accountName" label="账号名称"></el-table-column>
-    <el-table-column prop="cellPhone" label="所属部门"></el-table-column>
-    <el-table-column prop="idCardNo" label="过期时间"></el-table-column>
+    <el-table-column prop="deptName" label="所属部门"></el-table-column>
+    <el-table-column prop="d" label="密码过期时间">2023-12-31 23:59:59</el-table-column>
     <el-table-column prop="createByName" label="创建人"></el-table-column>
     <el-table-column prop="enabled" label="启用状态">
       <template slot-scope="scope">
