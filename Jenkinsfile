@@ -24,9 +24,9 @@ pipeline {
         stage("deploy service") {
             steps {
                 sshPublisher(publishers: [sshPublisherDesc(configName: 'adp-server', transfers: [sshTransfer(cleanRemote: false, excludes: '', execCommand: '''
-                pwd
+                cd /usr/local/docker/project/www/adp-management-web
                 ls
-                rm -rf /usr/local/docker/project/www/adp-management-web/*
+                rm -rf dist
                 tar -zxvf /usr/local/docker/project/www/adp-management-web/dist.tar.gz
                 rm -rf dist.tar.gz
                 ''', execTimeout: 120000,
