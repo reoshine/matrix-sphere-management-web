@@ -32,7 +32,7 @@ pipeline {
                 ''', execTimeout: 120000,
                         flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: 'www/adp-management-web', remoteDirectorySDF: false,
                         removePrefix: '', sourceFiles: 'dist.tar.gz')], usePromotionTimestamp: false, useWorkspaceInPromotion: false,
-                        verbose: true)])
+                        verbose: false)])
                 echo "容器启动成功"
             }
         }
