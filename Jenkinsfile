@@ -39,12 +39,12 @@ pipeline {
     }
     post {
         cleanup {
-            //deleteDir()
+            deleteDir()
             dir("${workspace}@tmp") {
-                //deleteDir()
+                deleteDir()
             }
             dir("${workspace}@script") {
-                //deleteDir()
+                deleteDir()
             }
         }
     }
