@@ -25,13 +25,13 @@ pipeline {
             steps {
                 sshPublisher(publishers: [sshPublisherDesc(configName: 'adp-server', transfers: [sshTransfer(cleanRemote: false, excludes: '', execCommand: '''
                 pwd
-                ll
+                ls
                 rm -rf /usr/local/docker/project/www/adp-management
-                cp dist.tar.gz /usr/local/docker/project/www/adp-management
-                tar -zxvf /usr/local/docker/project/www/adp-management/dist.tar.gz
+                //cp dist.tar.gz /usr/local/docker/project/www/adp-management
+                //tar -zxvf /usr/local/docker/project/www/adp-management/dist.tar.gz
                 ''', execTimeout: 120000,
                         flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: 'www/adp-management', remoteDirectorySDF: false,
-                        removePrefix: '', sourceFiles: 'dist.zip')], usePromotionTimestamp: false, useWorkspaceInPromotion: false,
+                        removePrefix: '', sourceFiles: 'dist.tar.gz')], usePromotionTimestamp: false, useWorkspaceInPromotion: false,
                         verbose: true)])
                 echo "容器启动成功"
             }
