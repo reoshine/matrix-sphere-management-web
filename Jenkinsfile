@@ -17,7 +17,7 @@ pipeline {
                 sh '''
                 cnpm install
                 cnpm run build
-                zip -r dist.zip dist
+                tar -czvf dist.zip dist
                 '''
             }
         }
