@@ -15,7 +15,7 @@ pipeline {
         stage("node build") {
             steps {
                 sh '''
-                cnpm run build
+                npm run build
                 zip -r dist.zip dist
                 '''
             }
