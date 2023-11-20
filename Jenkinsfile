@@ -17,7 +17,7 @@ pipeline {
                 sh '''
                 cnpm install
                 cnpm run build
-                tar -czvf dist.zip dist
+                tar -czvf dist.tar.gz dist
                 '''
             }
         }
@@ -27,8 +27,8 @@ pipeline {
                 pwd
                 ll
                 rm -rf /usr/local/docker/project/www/adp-management
-                cp dist.zip /usr/local/docker/project/www/adp-management
-                unzip /usr/local/docker/project/www/adp-management/dist.zip
+                cp dist.tar.gz /usr/local/docker/project/www/adp-management
+                tar -zxvf /usr/local/docker/project/www/adp-management/dist.tar.gz
                 ''', execTimeout: 120000,
                         flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: 'www/adp-management', remoteDirectorySDF: false,
                         removePrefix: '', sourceFiles: 'dist.zip')], usePromotionTimestamp: false, useWorkspaceInPromotion: false,
