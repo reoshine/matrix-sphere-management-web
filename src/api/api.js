@@ -1,28 +1,11 @@
 import axios from 'axios'
 
-// 登录
-// export function login(data) {
-//   return axios.post('/adp-sso/oauth/token', data, {
-//     headers: {
-//       "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
-//     },
-//     auth: {
-//       username: "oauth2-client-1",
-//       password: "oauth2-client-1",
-//     }
-//   })
-// }
-
 export function login() {
   return axios.get('/adp-sso/sso/login')
 }
 
 export function logout() {
   return axios.get('/adp-sso/logout')
-}
-
-export function clientLogin() {
-  return axios.get('/adp-sso/client/login')
 }
 
 export function authorize() {
@@ -139,4 +122,9 @@ export function modifyAuthority(data) {
 
 export function removeAuthority(data) {
   return axios.get(`/adp-management/authority/removeAuthority/${data}`)
+}
+
+// ====================================== 角色管理 ======================================
+export function getProjectPage(data) {
+  return axios.post('/adp-management/project/getProjectPage', data)
 }

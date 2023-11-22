@@ -54,6 +54,14 @@ const router = new Router({
           },
         },
         {
+          path: '/projectManagement/projectList',
+          name: 'ProjectList',
+          component: (resolve) => require(['@/views/projectManagement/ProjectList.vue'], resolve),
+          meta: {
+            title: '应用管理'
+          },
+        },
+        {
           path: '/systemManagement/systemParamManagement',
           name: 'SystemParamManagement',
           component: (resolve) => require(['@/views/systemManagement/SystemParamManagement.vue'], resolve),

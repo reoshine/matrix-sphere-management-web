@@ -107,10 +107,6 @@ export default {
         }
       });
     },
-
-    // async authorize() {
-    //   await authorize().then()
-    // }
   },
   created() {
     let loginUrl = window.location.href
