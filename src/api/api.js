@@ -46,8 +46,8 @@ export function removeAccount(data) {
   return axios.post(`/adp-management/account/removeAccount/${data}`)
 }
 
-export function getMenuList() {
-  return axios.post('/adp-management/menu/getMenuList')
+export function getMenuList(data) {
+  return axios.get(`/adp-management/menu/getMenuList/${data}`)
 }
 
 export function addAccountRole(data) {
@@ -124,7 +124,15 @@ export function removeAuthority(data) {
   return axios.get(`/adp-management/authority/removeAuthority/${data}`)
 }
 
-// ====================================== 角色管理 ======================================
+// ====================================== 应用管理 ======================================
 export function getProjectPage(data) {
   return axios.post('/adp-management/project/getProjectPage', data)
+}
+
+export function getProjectById(data) {
+  return axios.get(`/adp-management/project/getById/${data}`)
+}
+
+export function saveProject(data) {
+  return axios.post('/adp-management/project/saveProject', data)
 }

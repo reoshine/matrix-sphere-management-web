@@ -32,9 +32,8 @@
       <el-table-column type="index"></el-table-column>
       <el-table-column prop="projectCode" label="应用编码"></el-table-column>
       <el-table-column prop="projectName" label="应用名称"></el-table-column>
-      <el-table-column prop="successRedirectUri" label="授权成功的回调地址"></el-table-column>
-      <el-table-column prop="grantRedirectUrl" label="授权回调地址"></el-table-column>
-      <el-table-column prop="projectIcon" label="应用图标地址"></el-table-column>
+      <el-table-column prop="createByName" label="创建人"></el-table-column>
+      <el-table-column prop="gmtCreate" label="创建时间"></el-table-column>
       <el-table-column prop="enabled" label="启用状态">
         <template slot-scope="scope">
           <el-switch
@@ -73,14 +72,23 @@
         custom-class="demo-drawer"
         ref="drawer">
       <div class="demo-drawer__content">
-        <el-form :model="saveProjectForm" :rules="saveProjectRules" ref="saveAuthorityRulesRef">
-          <el-form-item prop="authorityCode" label="应用编码" label-width="100px">
-            <el-input v-model="saveProjectForm.authorityCode" autocomplete="off"></el-input>
+        <el-form :model="saveProjectForm" :rules="saveProjectRules" ref="saveProjectRulesRef">
+          <el-form-item prop="authorityCode" label="应用编码" label-width="120px">
+            <el-input v-model="saveProjectForm.projectCode" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="authorityDesc" label="应用名称" label-width="100px">
-            <el-input v-model="saveProjectForm.authorityDesc" autocomplete="off"></el-input>
+          <el-form-item prop="authorityDesc" label="应用名称" label-width="120px">
+            <el-input v-model="saveProjectForm.projectName" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="enabled" label="启用状态" label-width="100px">
+          <el-form-item prop="authorityDesc" label="成功的回调地址" label-width="120px">
+            <el-input v-model="saveProjectForm.successRedirectUri" autocomplete="off"></el-input>
+          </el-form-item>
+          <el-form-item prop="authorityDesc" label="授权回调地址" label-width="120px">
+            <el-input v-model="saveProjectForm.grantRedirectUrl" autocomplete="off"></el-input>
+          </el-form-item>
+          <el-form-item prop="authorityDesc" label="应用图标地址" label-width="120px">
+            <el-input v-model="saveProjectForm.projectIcon" autocomplete="off"></el-input>
+          </el-form-item>
+          <el-form-item prop="enabled" label="启用状态" label-width="120px">
             <el-select size="medium" v-model="saveProjectForm.enabled" placeholder="请选择">
               <el-option
                   v-for="item in enableStatusList"
@@ -105,11 +113,9 @@
 
 <script>
 import {
-  addAuthority,
-  getAuthorityById,
+  getProjectById,
   getProjectPage,
-  modifyAuthority,
-  removeAuthority,
+  saveProject,
 } from "@/api/api";
 
 export default {
@@ -133,14 +139,26 @@ export default {
       drawerTitle: '',
       loading: false,
       dialog: false,
-      saveProjectForm: {},
+      saveProjectForm: {
+        id: {
+          type: Number,
+        },
+        projectCode: '',
+        projectName: '',
+        successRedirectUri: '',
+        grantRedirectUrl: '',
+        projectIcon: '',
+        enabled: '',
+        createByName: '',
+        gmtCreate: ''
+      },
       projectPage: {},
       projectList: [],
 
       saveProjectRules: {
         projectCode: [
           { required: true, message: "请输入应用编码", trigger: "blur" },
-          { min: 3, max: 20, message: "长度在3到10个字符", trigger: "blur" },
+          { min: 3, max: 20, message: "长度在4到10个字符", trigger: "blur" },
         ],
         projectName: [
           { required: true, message: "请输入应用名称", trigger: "blur" },
@@ -182,8 +200,8 @@ export default {
     },
 
     //根据账号查询用户信息
-    getAuthorityById(authorityId) {
-      getAuthorityById(authorityId).then(res => {
+    getProjectById(authorityId) {
+      getProjectById(authorityId).then(res => {
         if (res.data.code === 2000) {
           this.saveProjectForm = res.data.body
         }
@@ -220,21 +238,21 @@ export default {
     modifyProject(authority) {
       this.drawerTitle = '修改应用'
       this.dialog = true
-      this.getAuthorityById(authority.id)
+      this.getProjectById(authority.id)
     },
 
     //抽屉取消按钮
     cancelForm() {
       this.dialog = false
-      this.$refs.saveAuthorityRulesRef.resetFields()
+      this.$refs.saveProjectRulesRef.resetFields()
     },
 
     //新增用户信息确认
-    addProjectConfirm(saveAuthorityForm) {
-      this.$refs.saveAuthorityRulesRef.validate((valid) => {
+    addProjectConfirm(saveProjectForm) {
+      this.$refs.saveProjectRulesRef.validate((valid) => {
         if (valid) {
-          addAuthority({
-            ...saveAuthorityForm
+          saveProject({
+            ...saveProjectForm
           }).then(res => {
             if (res.data.code === 2000) {
               this.$message({
