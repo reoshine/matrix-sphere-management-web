@@ -136,3 +136,11 @@ export function getProjectById(data) {
 export function saveProject(data) {
   return axios.post('/adp-management/project/saveProject', data)
 }
+
+export function modifyProject(data) {
+  return axios.post('/adp-management/project/modifyProject', data)
+}
+
+export function removeProject(data) {
+  return axios.post(`/adp-management/project/removeProject/${data}`)
+}

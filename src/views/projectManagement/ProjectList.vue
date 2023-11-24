@@ -73,19 +73,19 @@
         ref="drawer">
       <div class="demo-drawer__content">
         <el-form :model="saveProjectForm" :rules="saveProjectRules" ref="saveProjectRulesRef">
-          <el-form-item prop="authorityCode" label="应用编码" label-width="120px">
+          <el-form-item prop="projectCode" label="应用编码" label-width="120px">
             <el-input v-model="saveProjectForm.projectCode" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="authorityDesc" label="应用名称" label-width="120px">
+          <el-form-item prop="projectName" label="应用名称" label-width="120px">
             <el-input v-model="saveProjectForm.projectName" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="authorityDesc" label="成功的回调地址" label-width="120px">
+          <el-form-item prop="successRedirectUri" label="成功的回调地址" label-width="120px">
             <el-input v-model="saveProjectForm.successRedirectUri" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="authorityDesc" label="授权回调地址" label-width="120px">
+          <el-form-item prop="grantRedirectUrl" label="授权回调地址" label-width="120px">
             <el-input v-model="saveProjectForm.grantRedirectUrl" autocomplete="off"></el-input>
           </el-form-item>
-          <el-form-item prop="authorityDesc" label="应用图标地址" label-width="120px">
+          <el-form-item prop="projectIcon" label="应用图标地址" label-width="120px">
             <el-input v-model="saveProjectForm.projectIcon" autocomplete="off"></el-input>
           </el-form-item>
           <el-form-item prop="enabled" label="启用状态" label-width="120px">
@@ -114,7 +114,7 @@
 <script>
 import {
   getProjectById,
-  getProjectPage,
+  getProjectPage, modifyProject, removeProject,
   saveProject,
 } from "@/api/api";
 
@@ -200,8 +200,8 @@ export default {
     },
 
     //根据账号查询用户信息
-    getProjectById(authorityId) {
-      getProjectById(authorityId).then(res => {
+    getProjectById(projectId) {
+      getProjectById(projectId).then(res => {
         if (res.data.code === 2000) {
           this.saveProjectForm = res.data.body
         }
@@ -235,10 +235,10 @@ export default {
     },
 
     //修改按钮
-    modifyProject(authority) {
+    modifyProject(project) {
       this.drawerTitle = '修改应用'
       this.dialog = true
-      this.getProjectById(authority.id)
+      this.getProjectById(project.id)
     },
 
     //抽屉取消按钮
@@ -296,9 +296,9 @@ export default {
     },
 
     //修改用户信息确认
-    modifyProjectConfirm(saveAuthorityForm) {
-      modifyAuthority({
-        ...saveAuthorityForm
+    modifyProjectConfirm(saveProjectForm) {
+      modifyProject({
+        ...saveProjectForm
       }).then(res => {
         if (res.data.code === 2000) {
           this.$message({
@@ -327,13 +327,13 @@ export default {
     },
 
     //删除用户
-    removeProject(authority) {
+    removeProject(project) {
       this.$confirm('此操作将永久删除, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        removeAuthority(authority.id).then(res => {
+        removeProject(project.id).then(res => {
           if (res.data.code === 2000) {
             this.$message({
               type: 'success',
