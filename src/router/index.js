@@ -3,7 +3,7 @@ import Router from 'vue-router'
 
 Vue.use(Router)
 
-const windows_default_suffix = ' | adp-management';
+const windows_default_suffix = ' | matrix-sphere-management';
 
 const router = new Router({
   routes: [
@@ -11,14 +11,14 @@ const router = new Router({
       path: '/login',
       component: () => import('@/views/login/Login.vue'),
       meta: {
-        title: '登录adp-management后台管理平台'
+        title: '登录matrix-sphere-management后台管理平台'
       }
     },
     {
       path: '/',
       component: resolve => require(['@/components/common/Home.vue'], resolve),
       meta: {
-        title: 'adp-matrix运维部署平台'
+        title: 'matrix-sphere-matrix运维部署平台'
       },
       children: [
         {
@@ -73,7 +73,7 @@ const router = new Router({
     }
   ],
   mode: 'history',
-  // base: '/adp-management/',
+  // base: '/matrix-sphere-management/',
   linkActiveClass: 'active'
 })
 

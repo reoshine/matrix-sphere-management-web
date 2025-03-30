@@ -6,7 +6,7 @@ axios.defaults.headers.post['Content-Type'] = 'application/json;charset=UTF-8'
 
 // 发送请求携带请求头
 axios.interceptors.request.use(config => {
-  config.headers.Authorization = localStorage.getItem('adpSsoToken') === null ? null : `Bearer ${localStorage.getItem('adpSsoToken')}`
+  config.headers.Authorization = localStorage.getItem('matrix-sphereSsoToken') === null ? null : `Bearer ${localStorage.getItem('matrix-sphereSsoToken')}`
   return config
 })
 
@@ -20,9 +20,9 @@ axios.interceptors.response.use(res => {
       confirmButtonText: '确定',
       showCancelButton: false
     }).then(() => {
-      localStorage.removeItem('adpSsoToken')
-      localStorage.removeItem('adpSsoRefreshToken')
-      window.location.href = '/adp-management/client/login'
+      localStorage.removeItem('matrix-sphereSsoToken')
+      localStorage.removeItem('matrix-sphereSsoRefreshToken')
+      window.location.href = '/matrix-sphere-management/client/login'
     })
   }
   return res

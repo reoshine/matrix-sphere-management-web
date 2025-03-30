@@ -506,6 +506,7 @@ export default {
     }
   }
   .el-transfer {
+    margin-left: 20px;
     margin-bottom: 20px;
   }
 }

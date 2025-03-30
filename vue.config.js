@@ -5,20 +5,20 @@ module.exports = {
     port: 8080,
     open: false,
     proxy: {
-      '/adp-sso': {
-        target: 'http://192.168.0.10:7001/adp-sso',
+      '/matrix-sphere-sso': {
+        target: 'http://192.168.0.10:7001/matrix-sphere-sso',
         changeOrigin: true,
         ws: true,
         pathRewrite: {
-          '^/adp-sso': ''
+          '^/matrix-sphere-sso': ''
         }
       },
-      '/adp-management': {
-        target: 'http://192.168.0.10:7004/adp-management',
+      '/matrix-sphere-management': {
+        target: 'http://192.168.0.10:7004/matrix-sphere-management',
         changeOrigin: true,
         ws: true,
         pathRewrite: {
-          '^/adp-management': ''
+          '^/matrix-sphere-management': ''
         }
       }
     }

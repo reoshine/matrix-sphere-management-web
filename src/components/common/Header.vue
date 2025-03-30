@@ -87,12 +87,12 @@ export default {
             confirmButtonText: '确定',
             showCancelButton: false,
           }).then(() => {
-            localStorage.removeItem("adpSsoToken")
-            window.location.href = '/adp-sso/sso/login';
+            localStorage.removeItem("matrix-sphereSsoToken")
+            window.location.href = '/matrix-sphere-sso/sso/login';
           });
         }).catch(err => {
-          localStorage.removeItem("adpSsoToken")
-          window.location.href = '/adp-sso/sso/login';
+          localStorage.removeItem("matrix-sphereSsoToken")
+          window.location.href = '/matrix-sphere-sso/sso/login';
         })
       }
     },

@@ -9,7 +9,7 @@ pipeline {
         stage("git pull") {
             steps {
                 echo "本次构建选择的分支是：${branch}"
-                checkout([$class: "GitSCM", branches: [[name: "${branch}"]], extensions: [], userRemoteConfigs: [[credentialsId: "e2804a17-90fa-4c8c-8f30-5985b4e5bb4c", url: "http://192.168.0.110:8088/adp/adp-management-web.git"]]])
+                checkout([$class: "GitSCM", branches: [[name: "${branch}"]], extensions: [], userRemoteConfigs: [[credentialsId: "e2804a17-90fa-4c8c-8f30-5985b4e5bb4c", url: "http://192.168.0.110:8088/matrix-sphere/matrix-sphere-management-web.git"]]])
             }
         }
         stage("node build") {
@@ -23,14 +23,14 @@ pipeline {
         }
         stage("deploy service") {
             steps {
-                sshPublisher(publishers: [sshPublisherDesc(configName: 'adp-server', transfers: [sshTransfer(cleanRemote: false, excludes: '', execCommand: '''
-                cd /usr/local/docker/project/www/adp-management-web
+                sshPublisher(publishers: [sshPublisherDesc(configName: 'matrix-sphere-server', transfers: [sshTransfer(cleanRemote: false, excludes: '', execCommand: '''
+                cd /usr/local/docker/project/www/matrix-sphere-management-web
                 ls
                 rm -rf dist
-                tar -zxvf /usr/local/docker/project/www/adp-management-web/dist.tar.gz
+                tar -zxvf /usr/local/docker/project/www/matrix-sphere-management-web/dist.tar.gz
                 rm -rf dist.tar.gz
                 ''', execTimeout: 120000,
-                        flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: 'www/adp-management-web', remoteDirectorySDF: false,
+                        flatten: false, makeEmptyDirs: false, noDefaultExcludes: false, patternSeparator: '[, ]+', remoteDirectory: 'www/matrix-sphere-management-web', remoteDirectorySDF: false,
                         removePrefix: '', sourceFiles: 'dist.tar.gz')], usePromotionTimestamp: false, useWorkspaceInPromotion: false,
                         verbose: false)])
                 echo "容器启动成功"

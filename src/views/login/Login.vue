@@ -55,8 +55,8 @@ export default {
       },
 
       auth: {
-        username: 'adp-management',
-        password: 'adp-management-secret',
+        username: 'matrix-sphere-management',
+        password: 'matrix-sphere-management-secret',
       },
 
       rules: {
@@ -87,8 +87,8 @@ export default {
                 confirmButtonText: '确定',
                 showCancelButton: false,
               }).then(() => {
-                localStorage.setItem("adpSsoToken", res.data.access_token);
-                localStorage.setItem("adpSsoRefreshToken", res.data.refresh_token);
+                localStorage.setItem("matrix-sphereSsoToken", res.data.access_token);
+                localStorage.setItem("matrix-sphereSsoRefreshToken", res.data.refresh_token);
                 this.$router.replace("/systemManagement/systemParamManagement");
               });
             } else {
@@ -118,7 +118,7 @@ export default {
       } else {
         let tokenStr = params[1].split('=')
         if (tokenStr[0] === 'accessToken') {
-          localStorage.setItem("adpSsoToken", tokenStr[1]);
+          localStorage.setItem("matrix-sphereSsoToken", tokenStr[1]);
           this.$router.replace("/accountManagement/accountList");
         }
       }
