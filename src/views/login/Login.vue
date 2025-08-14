@@ -1,112 +1,19 @@
 <template>
   <div class="login_container">
-    <div class="login_box">
-      <!-- 头像区域 -->
-      <div class="avator_box">
-        <img src="@/assets/img/play.png" alt=""/>
-      </div>
-      <!-- 表单区域 -->
-      <el-form
-        ref="loginFormRef"
-        :model="loginForm"
-        :rules="rules"
-        label-width="0px"
-        class="login_form"
-      >
-        <!-- 用户名 -->
-        <el-form-item prop="accountNo">
-          <el-input
-            v-model="loginForm.username"
-            prefix-icon="el-icon-user"
-          ></el-input>
-        </el-form-item>
 
-        <!-- 密码 -->
-        <el-form-item prop="accountPassword">
-          <el-input
-            v-model="loginForm.password"
-            prefix-icon="el-icon-lock"
-            type="password"
-          ></el-input>
-        </el-form-item>
-
-        <el-form-item class="btns">
-          <el-button type="primary" @click="login">登录</el-button>
-          <el-button type="info" @click="resetLoginForm">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </div>
   </div>
 </template>
 
 <script>
-import qs from "qs";
 import {login} from '@/api/api'
 
 export default {
   name: "Login",
   data() {
     return {
-      loginForm: {
-        username: '',
-        password: '',
-        grant_type: "password",
-        scope: 'all',
-      },
-
-      auth: {
-        username: 'matrix-sphere-management',
-        password: 'matrix-sphere-management-secret',
-      },
-
-      rules: {
-        username: [
-          {required: true, message: "请输入用户名", trigger: "blur"},
-          {min: 3, max: 10, message: "长度在3到10个字符", trigger: "blur"},
-        ],
-        password: [
-          {required: true, message: "请输入密码", trigger: "blur"},
-          {min: 6, max: 15, message: "长度在6到15个字符", trigger: "blur"},
-        ],
-      },
     };
   },
   methods: {
-    resetLoginForm() {
-      this.$refs.loginFormRef.resetFields();
-    },
-    login() {
-      this.$refs.loginFormRef.validate((valid) => {
-        if (valid) {
-          login(qs.stringify(this.loginForm)).then((res) => {
-            if (res.status === 200) {
-              this.$swal({
-                title: "登录成功！",
-                type: "success",
-                timer: "2000",
-                confirmButtonText: '确定',
-                showCancelButton: false,
-              }).then(() => {
-                localStorage.setItem("matrix-sphereSsoToken", res.data.access_token);
-                localStorage.setItem("matrix-sphereSsoRefreshToken", res.data.refresh_token);
-                this.$router.replace("/systemManagement/systemParamManagement");
-              });
-            } else {
-              console.log(res);
-              this.swal({
-                title: "验证错误！",
-                type: "error",
-                cancelButtonText: "取消",
-                timer: "2000",
-                showCancelButton: true,
-              });
-            }
-          }).catch((err) => {
-            console.log(err);
-          });
-        }
-      });
-    },
   },
   created() {
     let loginUrl = window.location.href
@@ -114,13 +21,18 @@ export default {
     if (loginUrl.includes('/login')) {
       let params = loginUrl.split('?')
       if (params[1] === undefined) {
-        this.authorize()
+        login()
       } else {
-        let tokenStr = params[1].split('=')
-        if (tokenStr[0] === 'accessToken') {
-          localStorage.setItem("matrix-sphereSsoToken", tokenStr[1]);
-          this.$router.replace("/accountManagement/accountList");
+        let tokenStr = params[1].split('&')
+        let accessTokenStr = tokenStr[0].split('=')
+        if (accessTokenStr[0] === 'accessToken') {
+          localStorage.setItem("adpSsoToken", accessTokenStr[1]);
         }
+        let refreshTokenStr = tokenStr[1].split('=')
+        if (refreshTokenStr[0] === 'refreshToken') {
+          localStorage.setItem("adpSsoRefreshToken", refreshTokenStr[1]);
+        }
+        this.$router.replace("/accountManagement/accountList");
       }
     }
   }
